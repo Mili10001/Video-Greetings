@@ -23,10 +23,6 @@
           "type": "string",
           "format": "date-time",
           "description": "The date and time the user joined."
-        },
-        "isAdmin": {
-            "type": "boolean",
-            "description": "Whether the user has administrative privileges."
         }
       },
       "required": ["name", "email", "joinedAt"]
