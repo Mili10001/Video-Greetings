@@ -101,4 +101,22 @@ export default function RecordPage() {
                       <AlertTitle>Camera Access Required</AlertTitle>
                       <AlertDescription>
                         Please allow camera access to use this feature. If you have denied permission, you may need to change it in your browser settings.
-                      </Aler
+                      </AlertDescription>
+                    </Alert>
+                 )}
+                 <div className="flex gap-2">
+                    <Button className="w-full" disabled={!hasCameraPermission}>
+                        <Video className="mr-2 h-4 w-4" />
+                        Start Recording
+                    </Button>
+                    <Button variant="outline" className="w-full">
+                        <Upload className="mr-2 h-4 w-4" />
+                        Upload Clip
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+      </div>
+    </div>
+  )
+}
