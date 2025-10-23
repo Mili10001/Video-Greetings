@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Footer } from "@/components/shared/Footer";
 import { Video, Users, Wind, Heart } from 'lucide-react';
+import { Header } from "@/components/shared/Header";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
@@ -38,6 +39,9 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
+       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <Header />
+      </header>
       <main className="flex-grow">
         <section className="relative w-full py-20 md:py-32 lg:py-40 bg-card">
           <div className="container mx-auto px-4 md:px-6 grid md:grid-cols-2 gap-8 items-center">

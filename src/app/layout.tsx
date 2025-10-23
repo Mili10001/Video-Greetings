@@ -2,7 +2,6 @@ import type {Metadata} from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase';
-import { Header } from '@/components/shared/Header';
 
 export const metadata: Metadata = {
   title: 'Video Greeting',
@@ -23,9 +22,6 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <Header />
-          </header>
           {children}
         </FirebaseClientProvider>
         <Toaster />
