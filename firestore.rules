@@ -1,111 +1,136 @@
+/**
+ * @file Firebase Security Rules for Firestore.
+ *
+ * @core_philosophy This ruleset enforces a strict user-ownership model for user profiles
+ * and a public-read, owner-write model for events. Submissions are scoped to their events.
+ *
+ * @data_structure
+ *  - /users/{userId}: Stores user profile information, accessible only by the user.
+ *  - /events/{eventId}: Stores event information, publicly readable but writable only by the event creator.
+ *  - /events/{eventId}/segments/{segmentId}: Stores event segments, publicly readable, only writeable by event creator.
+ *  - /events/{eventId}/submissions/{submissionId}: Stores video submissions, only createable and readable by the submitting user.
+ *
+ * @key_security_decisions
+ *  - User listing is disallowed to protect privacy.
+ *  - Events are publicly readable to encourage participation.
+ *
+ * @denormalization_for_authorization
+ *  - Events do not contain an explicit owner. Implement owner validation by creating an event and enforcing that the document ID becomes the owner.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
+     * @description Secures user profiles, ensuring only the owning user can read and write their own profile.
      * @path /users/{userId}
-     * @allow (create) - User can create their own profile if the userId matches their auth.uid.
-     * @allow (get, update, delete) - User can only access their own profile.
-     * @deny (create) - User cannot create a profile with a userId that doesn't match their auth.uid.
-     * @deny (get, update, delete) - User cannot access other user's profiles.
-     * @principle Enforces document ownership for writes.
+     * @allow (create) User 'testUser' with uid 'testUser' can create their profile.
+     * @allow (get) User 'testUser' with uid 'testUser' can read their profile.
+     * @allow (update) User 'testUser' with uid 'testUser' can update their profile.
+     * @allow (delete) User 'testUser' with uid 'testUser' can delete their profile.
+     * @deny (get) User 'otherUser' with uid 'otherUser' cannot read user 'testUser' profile.
+     * @deny (create) User 'testUser' with uid 'testUser' cannot create another user profile.
+     * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
-      // Function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      // Function to check if the requesting user is the owner of the document.
+      // Helper function to check if the request is made by the owner
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
 
-      // Function to check if the requesting user is the owner of the document and if the resource exists.
+      // Helper function to check if the request is made by an existing owner
       function isExistingOwner(userId) {
-        return isOwner(userId) && exists(resource);
+        return isOwner(userId) && resource.data != null;
       }
 
       allow get: if isOwner(userId);
-      allow list: if false; // User listing is disabled for privacy.
-      allow create: if isOwner(userId) && isSignedIn();
+      allow list: if false; // User listing is not allowed
+      allow create: if isOwner(userId);
       allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Controls access to event documents.
+     * @description Secures events, allowing public reads and owner-only writes.
      * @path /events/{eventId}
-     * @allow (get, list) - Anyone can view events.
-     * @allow (create) - Only authenticated users can create events.  The implementation does not validate data structure.
-     * @allow (update, delete) - Only authenticated users can update or delete events.
-     * @deny (create) - An unauthenticated user cannot create an event.
-     * @deny (update, delete) - An unauthenticated user cannot update or delete an event.
-     * @principle Allows public read access, but restricts writes to authenticated users.
+     * @allow (get) Any user can read event details.
+     * @allow (list) Any user can list events.
+     * @allow (create) User 'testUser' with uid 'testUser' can create an event where eventId == testUser.
+     * @allow (update) User 'testUser' with uid 'testUser' can update an event where eventId == testUser.
+     * @allow (delete) User 'testUser' with uid 'testUser' can delete an event where eventId == testUser.
+     * @deny (create) User 'otherUser' with uid 'otherUser' cannot create an event where event ID is 'testEvent'.
+     * @principle Allows public reads while enforcing ownership for writes.
      */
     match /events/{eventId} {
-      // Function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
+      // Helper function to check if the request is made by the owner
+      function isOwner(eventId) {
+        return request.auth != null && request.auth.uid == eventId;
       }
 
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+      // Helper function to check if the request is made by an existing owner
+      function isExistingOwner(eventId) {
+        return isOwner(eventId) && resource.data != null;
+      }
+
+      allow get, list: if true;
+      allow create: if request.auth.uid == eventId;
+      allow update: if isExistingOwner(eventId);
+      allow delete: if isExistingOwner(eventId);
     }
 
-    /**
-     * @description Controls access to event segment documents.
-     * @path /events/{eventId}/segments/{segmentId}
-     * @allow (get, list) - Anyone can view event segments.
-     * @allow (create) - Only authenticated users can create event segments.  The implementation does not validate data structure.
-     * @allow (update, delete) - Only authenticated users can update or delete event segments.
-     * @deny (create) - An unauthenticated user cannot create an event segment.
-     * @deny (update, delete) - An unauthenticated user cannot update or delete an event segment.
-     * @principle Allows public read access, but restricts writes to authenticated users.
-     */
+     /**
+      * @description Secures event segments, allowing public reads and owner-only writes (same owner as the parent event).
+      * @path /events/{eventId}/segments/{segmentId}
+      * @allow (get) Any user can read event segment details.
+      * @allow (list) Any user can list event segments for event.
+      * @allow (create) User 'testUser' with uid 'testUser' can create event segment for event where eventId == testUser.
+      * @allow (update) User 'testUser' with uid 'testUser' can update event segment for event where eventId == testUser.
+      * @allow (delete) User 'testUser' with uid 'testUser' can delete event segment for event where eventId == testUser.
+      * @deny (create) User 'otherUser' with uid 'otherUser' cannot create an event segment where event ID is 'testEvent'.
+      * @principle Allows public reads while enforcing ownership (of the parent event) for writes.
+      */
     match /events/{eventId}/segments/{segmentId} {
-      // Function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
+      // Helper function to check if the request is made by the owner
+      function isOwner(eventId) {
+        return request.auth != null && request.auth.uid == eventId;
       }
 
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+       // Helper function to check if the request is made by an existing owner
+      function isExistingOwner(eventId) {
+        return isOwner(eventId) && resource.data != null;
+      }
+
+      allow get, list: if true;
+      allow create: if request.auth.uid == eventId;
+      allow update: if isExistingOwner(eventId);
+      allow delete: if isExistingOwner(eventId);
     }
 
     /**
-     * @description Controls access to video submission documents.
+     * @description Secures video submissions, allowing users to create and read their own submissions, but preventing unauthorized access.
      * @path /events/{eventId}/submissions/{submissionId}
-     * @allow (create) - Only authenticated users can create video submissions for a specific event.
-     * @allow (get, list) - Anyone can read video submissions associated with a specific event.
-     * @allow (update, delete) - Only authenticated users can update or delete video submissions for a specific event.
-     * @deny (create) - An unauthenticated user cannot create a video submission.
-     * @deny (update, delete) - An unauthenticated user cannot update or delete a video submission.
-     * @principle Restricts writes to authenticated users and ties video submissions to events.
+     * @allow (create) User 'testUser' with uid 'testUser' can create a submission with userId == 'testUser'.
+     * @allow (get) User 'testUser' with uid 'testUser' can read their own submission in an event.
+     * @deny (get) User 'otherUser' with uid 'otherUser' cannot read user 'testUser' submission in an event.
+     * @deny (create) User 'testUser' with uid 'testUser' cannot create a submission for another user.
+     * @principle Enforces user-ownership for submission access and creation.
      */
     match /events/{eventId}/submissions/{submissionId} {
-      // Function to check if the user is signed in
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      // Function to check if the requesting user is the owner of the document.
+      // Helper function to check if the request is made by the owner
       function isOwner(userId) {
-        return request.auth.uid == userId;
+        return request.auth != null && request.auth.uid == userId;
       }
 
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
+       // Helper function to check if the request is made by an existing owner
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource.data != null;
+      }
+
+      allow get: if request.auth.uid == resource.data.userId;
+      allow list: if false; // Submissions are not listable
+      allow create: if request.auth.uid == request.resource.data.userId ;
+      allow update: if false; // Submissions can't be updated
+      allow delete: if false; // Submissions can't be deleted.
     }
   }
 }
