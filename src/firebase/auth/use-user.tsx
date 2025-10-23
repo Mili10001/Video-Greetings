@@ -7,7 +7,7 @@ import {useAuth} from '../provider';
 
 export function useUser() {
   const auth = useAuth();
-  const [user, setUser] = useState<User | null>(auth.currentUser);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -15,6 +15,11 @@ export function useUser() {
       setUser(u);
       setLoading(false);
     });
+
+    // On initial mount, we are always loading, even if auth object is available
+    // This ensures server and client have same initial state.
+    setLoading(true);
+
     return () => unsubscribe();
   }, [auth]);
 
