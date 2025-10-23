@@ -1,12 +1,55 @@
+"use client";
+
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { mockEvents } from "@/lib/data"
 import { ArrowLeft, Upload, Video } from "lucide-react"
 import Link from "next/link"
+import React, { useEffect, useRef, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 export default function RecordPage({ params, searchParams }: { params: { id: string }, searchParams: { segment: string } }) {
   const event = mockEvents.find(e => e.id === params.id)
   const segment = event?.segments.find(s => s.id === searchParams.segment)
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.error("Camera API not supported in this browser.");
+        setHasCameraPermission(false);
+        toast({
+          variant: "destructive",
+          title: "Unsupported Browser",
+          description: "Your browser does not support camera access.",
+        });
+        return;
+      }
+      
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this app.',
+        });
+      }
+    };
+
+    getCameraPermission();
+  }, [toast]);
 
   if (!event || !segment) {
     return <div>Segment not found</div>
@@ -47,10 +90,18 @@ export default function RecordPage({ params, searchParams }: { params: { id: str
             </CardHeader>
             <CardContent className="space-y-4">
                  <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
-                    <Video className="h-16 w-16 text-muted-foreground/50" />
+                    <video ref={videoRef} className="w-full aspect-video rounded-md" autoPlay muted playsInline />
                  </div>
+                 { !hasCameraPermission && (
+                    <Alert variant="destructive">
+                      <AlertTitle>Camera Access Required</AlertTitle>
+                      <AlertDescription>
+                        Please allow camera access to use this feature. If you have denied permission, you may need to change it in your browser settings.
+                      </AlertDescription>
+                    </Alert>
+                  )}
                  <div className="grid grid-cols-2 gap-4">
-                    <Button><Video className="mr-2 h-4 w-4" /> Start Recording</Button>
+                    <Button disabled={!hasCameraPermission}><Video className="mr-2 h-4 w-4" /> Start Recording</Button>
                     <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Upload File</Button>
                  </div>
             </CardContent>
