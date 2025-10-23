@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link"
@@ -43,7 +44,10 @@ export default function LoginPage() {
     try {
       await signInWithPopup(auth, provider);
       router.push("/dashboard");
-    } catch (error) {
+    } catch (error: any) {
+      if (error.code === 'auth/popup-closed-by-user') {
+        return;
+      }
       console.error("Error signing in with Google", error);
     }
   };
