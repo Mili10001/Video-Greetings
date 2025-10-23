@@ -11,9 +11,9 @@ import { Calendar as CalendarIcon, PlusCircle, Sparkles, Trash2 } from "lucide-r
 import { Calendar } from "@/components/ui/calendar"
 import { cn } from "@/lib/utils"
 import { format } from "date-fns"
-import React from "react"
+import React, { useEffect } from "react"
 import Link from "next/link"
-import { useFirestore } from "@/firebase"
+import { useFirestore, useUser } from "@/firebase"
 import { addDoc, collection, Timestamp, doc, writeBatch } from "firebase/firestore"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
@@ -33,6 +33,14 @@ export default function NewEventPage() {
   const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
+  const { user, loading: userLoading } = useUser();
+
+  useEffect(() => {
+    // If the user check is done and there's no user, redirect to login.
+    if (!userLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, userLoading, router]);
 
   const handleSegmentChange = (index: number, field: keyof EventSegment, value: string | number) => {
     const newSegments = [...segments];
@@ -131,6 +139,15 @@ export default function NewEventPage() {
     }
   }
 
+  // While checking for user, can show a loading state or nothing
+  if (userLoading || !user) {
+    return (
+        <div className="flex justify-center items-center h-screen">
+            <p>Loading...</p>
+        </div>
+    );
+  }
+
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
       <div className="text-center">
@@ -225,7 +242,7 @@ export default function NewEventPage() {
 
       <div className="flex justify-end gap-2">
         <Button variant="outline" asChild><Link href="/admin/events">Cancel</Link></Button>
-        <Button onClick={handleCreateEvent} disabled={loading}>
+        <Button onClick={handleCreateEvent} disabled={loading || userLoading}>
         {loading ? "Creating..." : "Create Event"}
         </Button>
       </div>
