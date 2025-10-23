@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import {
@@ -10,6 +12,9 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Logo } from "@/components/shared/Logo"
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth"
+import { useAuth } from "@/firebase"
+import { useRouter } from "next/navigation"
 
 const DoveIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg
@@ -30,6 +35,19 @@ const DoveIcon = (props: React.SVGProps<SVGSVGElement>) => (
   );
 
 export default function LoginPage() {
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleGoogleLogin = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push("/dashboard");
+    } catch (error) {
+      console.error("Error signing in with Google", error);
+    }
+  };
+
   return (
     <div className="min-h-screen w-full lg:grid lg:grid-cols-2">
       <div className="flex items-center justify-center py-12">
@@ -67,10 +85,10 @@ export default function LoginPage() {
                   </div>
                   <Input id="password" type="password" required />
                 </div>
-                <Button type="submit" className="w-full">
-                  <Link href="/dashboard">Login</Link>
+                <Button type="submit" className="w-full" disabled>
+                  Login
                 </Button>
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" onClick={handleGoogleLogin}>
                   Login with Google
                 </Button>
                  <Button variant="secondary" className="w-full">

@@ -1,11 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { UserNav } from "./UserNav";
 import { Logo } from "./Logo";
+import { useUser } from "@/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function Header({ isAdmin = false }: { isAdmin?: boolean }) {
-  // In a real app, you'd get the user session here
-  const isLoggedIn = false;
+  const { user, loading } = useUser();
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -14,7 +17,9 @@ export function Header({ isAdmin = false }: { isAdmin?: boolean }) {
           <Logo />
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          {isLoggedIn ? (
+          {loading ? (
+            <Skeleton className="h-8 w-8 rounded-full" />
+          ) : user ? (
             <UserNav isAdmin={isAdmin} />
           ) : (
             <Button asChild>
