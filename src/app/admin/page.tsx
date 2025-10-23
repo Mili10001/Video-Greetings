@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -10,15 +11,24 @@ import { Event, UserProfile } from "@/lib/data";
 import { Users, Clapperboard, Video, CheckCircle } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { useCollection } from "@/firebase";
+import { useCollection, useUser } from "@/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function AdminDashboardPage() {
+  const { user, loading: userLoading } = useUser();
+  const router = useRouter();
   const { data: users, loading: usersLoading } = useCollection<UserProfile>('users');
   const { data: events, loading: eventsLoading } = useCollection<Event>('events');
   
-  const loading = usersLoading || eventsLoading;
+  const loading = userLoading || usersLoading || eventsLoading;
+
+  useEffect(() => {
+    if (!userLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, userLoading, router]);
 
   const totalUsers = users.length;
   const totalEvents = events.length;
@@ -33,6 +43,48 @@ export default function AdminDashboardPage() {
   ];
 
   const recentEvents = useMemo(() => events.slice(0, 3), [events]);
+
+  if (loading || !user) {
+    return (
+        <div className="space-y-8">
+          <div>
+            <Skeleton className="h-10 w-3/4" />
+            <Skeleton className="h-6 w-1/2 mt-2" />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {stats.map((stat) => (
+              <Card key={stat.title}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+                  {stat.icon}
+                </CardHeader>
+                <CardContent>
+                  <Skeleton className="h-8 w-12" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+           <Card>
+                <CardHeader>
+                  <CardTitle className="font-headline">Recent Events</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                        {Array.from({length: 3}).map((_, i) => (
+                            <div key={i} className="flex items-center justify-between p-2">
+                                <div>
+                                    <Skeleton className="h-5 w-48 mb-2" />
+                                    <Skeleton className="h-4 w-32" />
+                                </div>
+                                <Skeleton className="h-9 w-24" />
+                            </div>
+                        ))}
+                  </div>
+                </CardContent>
+            </Card>
+        </div>
+    )
+  }
 
   return (
     <div className="space-y-8">
@@ -49,7 +101,7 @@ export default function AdminDashboardPage() {
               {stat.icon}
             </CardHeader>
             <CardContent>
-              {loading ? <Skeleton className="h-8 w-12" /> : <div className="text-2xl font-bold">{stat.value}</div>}
+              <div className="text-2xl font-bold">{stat.value}</div>
             </CardContent>
           </Card>
         ))}
