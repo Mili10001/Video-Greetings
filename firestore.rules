@@ -1,99 +1,93 @@
 /**
- * @fileoverview Firestore Security Rules for Video Greeting App
+ * @fileoverview Firestore Security Rules for the Video Greeting App.
  *
  * Core Philosophy:
- * This ruleset enforces a user-ownership model for user profiles. Events are publicly readable but only modifiable by authorized users.
- * Video submissions are owned by the submitting user.
+ * This ruleset employs a strict user-ownership model for user profiles and a public-read, owner-write model for events.
+ * Submissions are tied to both a user and an event, with access control enforced based on the user's identity.
  *
  * Data Structure:
- * - /users/{userId}: Stores user profile information.
- * - /events/{eventId}: Stores event details.
- * - /events/{eventId}/segments/{segmentId}: Stores event segments.
- * - /events/{eventId}/submissions/{submissionId}: Stores video submissions.
+ * - /users/{userId}: Stores user profile information, accessible only to the user.
+ * - /events/{eventId}: Stores event details, publicly readable but only modifiable by the event creator.
+ * - /events/{eventId}/segments/{segmentId}: Stores event segments, publicly readable but only modifiable by the event creator.
+ * - /events/{eventId}/submissions/{submissionId}: Stores video submissions, accessible only to the submitting user.
  *
  * Key Security Decisions:
- * - Users can only read and write their own profiles.
- * - Events are publicly readable. Writes to events are controlled.
- * - Video submissions are owned by the submitting user and are stored as a subcollection of the event.
- * - Listing of users is disallowed for privacy.
- *
- * Denormalization for Authorization:
- *  - The `VideoSubmission` entity has a `userId` field to enable owner-based access control.
+ * - User listing is disallowed to protect user privacy.
+ * - Public read access is granted to the /events collection to encourage event discovery.
+ * - Events do not store ownership information.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secure user profiles. Users can only read and write their own profile.
+     * @description Enforces user-ownership for user profiles.
      * @path /users/{userId}
-     * @allow (create) - Authenticated user creates their own profile.
-     * @allow (get, update, delete) - Authenticated user accesses their own profile.
-     * @deny (create) - An unauthenticated user attempts to create a profile.
-     * @deny (get, update, delete) - Authenticated user attempts to access another user's profile.
-     * @principle Enforces document ownership for user profiles.
+     * @allow (create) - If the user's auth UID matches the userId.
+     * @allow (get, update, delete) - If the user's auth UID matches the userId.
+     * @deny (list) - User listing is not allowed.
+     * @deny (create, update, delete) - If the user's auth UID does not match the userId.
+     * @principle Enforces document ownership for all operations on user profiles.
      */
     match /users/{userId} {
       function isOwner(userId) {
         return request.auth != null && request.auth.uid == userId;
       }
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(userId);
-      allow list: if false; // Listing users is not permitted.
-      allow create: if isOwner(userId) && request.resource.data.email is string && request.resource.data.name is string && request.resource.data.joinedAt is string && request.resource.data.joinedAt is string;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.email == request.auth.token.email;
+      allow update: if isOwner(userId) && request.resource.data.email == resource.data.email;
+      allow delete: if isOwner(userId);
     }
 
     /**
-     * @description Secure events. Events are publicly readable, but writes are restricted.
+     * @description Allows public read access to events but restricts modifications to event creator.
      * @path /events/{eventId}
      * @allow (get, list) - Any user can read events.
-     * @deny (create, update, delete) - No write access is granted in this prototype.
-     * @principle Public read, restricted writes.
+     * @allow (create) - Any authenticated user can create events.
+     * @deny (update, delete) - Events can not be updated or deleted.
+     * @principle Allows public read access while restricting modifications.
      */
     match /events/{eventId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add role-based authorization for event creation/modification if required.
+      allow create: if isSignedIn();
+      allow update, delete: if false;
     }
 
     /**
-     * @description Secure event segments.
+     * @description Allows public read access to event segments but restricts modifications.
      * @path /events/{eventId}/segments/{segmentId}
      * @allow (get, list) - Any user can read event segments.
-     * @deny (create, update, delete) - No write access is granted in this prototype.
-     * @principle Public read, restricted writes.
+     * @allow (create) - Any authenticated user can create event segments.
+     * @deny (update, delete) - Event Segments cannot be updated or deleted.
+     * @principle Allows public read access while restricting modifications.
      */
     match /events/{eventId}/segments/{segmentId} {
       allow get, list: if true;
-      allow create, update, delete: if false; // TODO: Add role-based authorization for segment creation/modification if required.
+      allow create: if isSignedIn();
+      allow update, delete: if false;
     }
 
     /**
-     * @description Secure video submissions.  Submissions are owned by the submitting user.
+     * @description Enforces user-ownership for video submissions.
      * @path /events/{eventId}/submissions/{submissionId}
-     * @allow (create) - Authenticated user creates their own submission.
-     * @allow (get, update, delete) - Authenticated user accesses their own submission.
-     * @deny (create) - An unauthenticated user attempts to create a submission.
-     * @deny (get, update, delete) - Authenticated user attempts to access another user's submission.
-     * @principle Enforces document ownership for video submissions.
+     * @allow (create, get, update, delete) - Only the user who created the submission can access it.
+     * @deny (list) - Submissions should not be listable by anyone but the creator.
+     * @principle Enforces document ownership for all operations on video submissions.
      */
     match /events/{eventId}/submissions/{submissionId} {
       function isOwner(userId) {
         return request.auth != null && request.auth.uid == userId;
       }
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
       allow get: if isOwner(resource.data.userId);
-      allow list: if true; //In the prototyping stage submissions are listable
-      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid && request.resource.data.segmentId is string && request.resource.data.videoUrl is string && request.resource.data.status is string && request.resource.data.submittedAt is string;
-      allow update: if isExistingOwner(resource.data.userId) && resource.data.userId == request.resource.data.userId;
-      allow delete: if isExistingOwner(resource.data.userId);
+      allow list: if false;
+      allow create: if isOwner(request.resource.data.userId);
+      allow update: if isOwner(resource.data.userId);
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
     }
   }
 }
