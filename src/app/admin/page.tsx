@@ -10,7 +10,7 @@ import { mockEvents, mockUsers } from "@/lib/data";
 import { Users, Clapperboard, Video, CheckCircle } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export default function AdminDashboardPage() {
   const totalUsers = mockUsers.length;
@@ -25,15 +25,17 @@ export default function AdminDashboardPage() {
     { title: "Published Videos", value: publishedEvents, icon: <CheckCircle className="h-6 w-6 text-muted-foreground" /> },
   ];
 
-  const recentEvents = mockEvents.slice(0, 3);
+  const recentEvents = useMemo(() => mockEvents.slice(0, 3), []);
   const [recentEventDeadlines, setRecentEventDeadlines] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const deadlines: Record<string, string> = {};
-    recentEvents.forEach(event => {
-      deadlines[event.id] = new Date(event.deadline).toLocaleDateString();
-    });
-    setRecentEventDeadlines(deadlines);
+    if (typeof window !== 'undefined') {
+      recentEvents.forEach(event => {
+        deadlines[event.id] = new Date(event.deadline).toLocaleDateString();
+      });
+      setRecentEventDeadlines(deadlines);
+    }
   }, [recentEvents]);
 
 
