@@ -1,12 +1,25 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { mockEvents } from "@/lib/data";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export default function UserDashboardPage() {
   const userEvents = mockEvents.slice(0, 2); // Mock: user is part of first two events
+  const [deadlineText, setDeadlineText] = useState<{[key: string]: string}>({});
+
+  useEffect(() => {
+    const deadlines: {[key: string]: string} = {};
+    userEvents.forEach(event => {
+      deadlines[event.id] = formatDistanceToNow(event.deadline, { addSuffix: true });
+    });
+    setDeadlineText(deadlines);
+  }, [userEvents]);
+
 
   return (
     <div className="space-y-8">
@@ -24,7 +37,7 @@ export default function UserDashboardPage() {
             </CardHeader>
             <CardContent className="flex-grow">
               <p className="text-sm text-muted-foreground">
-                Deadline: <span className="font-medium text-foreground">{event.deadline.toLocaleDateString()}</span> ({formatDistanceToNow(event.deadline, { addSuffix: true })})
+                Deadline: <span className="font-medium text-foreground">{new Date(event.deadline).toLocaleDateString()}</span> ({deadlineText[event.id]})
               </p>
             </CardContent>
             <CardFooter>

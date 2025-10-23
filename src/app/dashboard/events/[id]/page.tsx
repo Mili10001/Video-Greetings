@@ -1,11 +1,21 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { mockEvents } from "@/lib/data";
 import { Clock, Video, CheckCircle } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function UserEventDetailsPage({ params }: { params: { id: string } }) {
   const event = mockEvents.find((e) => e.id === params.id);
+  const [deadline, setDeadline] = useState("");
+
+  useEffect(() => {
+    if (event) {
+      setDeadline(event.deadline.toLocaleDateString());
+    }
+  }, [event]);
   
   // In a real app, you would check which segments the user has already submitted
   const submittedSegmentIds = ['seg-1'];
@@ -20,7 +30,7 @@ export default function UserEventDetailsPage({ params }: { params: { id: string 
         <h1 className="text-3xl font-bold font-headline">{event.title}</h1>
         <p className="text-muted-foreground max-w-2xl">{event.description}</p>
         <p className="text-sm mt-2 text-accent-foreground">
-          Submissions close on: <span className="font-semibold">{event.deadline.toLocaleDateString()}</span>
+          Submissions close on: <span className="font-semibold">{deadline}</span>
         </p>
       </div>
 

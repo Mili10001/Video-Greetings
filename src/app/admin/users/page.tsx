@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Table,
   TableBody,
@@ -13,8 +15,19 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { mockUsers } from "@/lib/data";
 import { MoreHorizontal } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useEffect, useState } from "react";
 
 export default function AdminUsersPage() {
+  const [joinedAtDates, setJoinedAtDates] = useState<{[key: string]: string}>({});
+
+  useEffect(() => {
+    const dates: {[key: string]: string} = {};
+    mockUsers.forEach(user => {
+      dates[user.id] = user.joinedAt.toLocaleDateString();
+    });
+    setJoinedAtDates(dates);
+  }, []);
+
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
@@ -51,7 +64,7 @@ export default function AdminUsersPage() {
                   </TableCell>
                   <TableCell>{user.email}</TableCell>
                   <TableCell>{user.videoCount}</TableCell>
-                  <TableCell>{user.joinedAt.toLocaleDateString()}</TableCell>
+                  <TableCell>{joinedAtDates[user.id]}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

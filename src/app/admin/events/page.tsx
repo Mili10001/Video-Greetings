@@ -1,3 +1,5 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -13,8 +15,20 @@ import Link from "next/link";
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useEffect, useState } from "react";
 
 export default function AdminEventsPage() {
+  const [deadlineDates, setDeadlineDates] = useState<{[key: string]: string}>({});
+
+  useEffect(() => {
+    const deadlines: {[key: string]: string} = {};
+    mockEvents.forEach(event => {
+      deadlines[event.id] = event.deadline.toLocaleDateString();
+    });
+    setDeadlineDates(deadlines);
+  }, []);
+
+
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'open': return 'default';
@@ -60,7 +74,7 @@ export default function AdminEventsPage() {
                     <Badge variant={getStatusVariant(event.status)} className="capitalize">{event.status}</Badge>
                   </TableCell>
                   <TableCell>{event.submissions.length}</TableCell>
-                  <TableCell>{event.deadline.toLocaleDateString()}</TableCell>
+                  <TableCell>{deadlineDates[event.id]}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
