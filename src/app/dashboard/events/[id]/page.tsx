@@ -2,25 +2,48 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { mockEvents } from "@/lib/data";
+import { Event } from "@/lib/data";
 import { Clock, Video, CheckCircle } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { useDoc, useUser } from "@/firebase";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function UserEventDetailsPage() {
   const params = useParams();
-  const event = mockEvents.find((e) => e.id === params.id);
-  const [deadline, setDeadline] = useState("");
+  const eventId = params.id as string;
+  const { data: event, loading: eventLoading } = useDoc<Event>('events', eventId);
+  const { user, loading: userLoading } = useUser();
 
-  useEffect(() => {
-    if (event) {
-      setDeadline(new Date(event.deadline).toLocaleDateString());
-    }
-  }, [event]);
-  
-  // In a real app, you would check which segments the user has already submitted
+  // In a real app, you would check which segments the user has already submitted.
+  // This could come from a subcollection on the user document or the event's submissions.
+  // For this example, we'll mock it.
   const submittedSegmentIds = ['seg-1'];
+
+  if (eventLoading || userLoading) {
+    return (
+        <div className="space-y-8">
+            <div>
+                <Skeleton className="h-10 w-3/4" />
+                <Skeleton className="h-6 w-1/2 mt-2" />
+            </div>
+             <div className="space-y-4">
+                <Skeleton className="h-8 w-1/3" />
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {Array.from({ length: 3 }).map((_, i) => (
+                        <Card key={i}>
+                            <CardHeader><Skeleton className="h-7 w-1/2" /></CardHeader>
+                            <CardContent className="space-y-4">
+                                <Skeleton className="h-5 w-full" />
+                                <Skeleton className="h-10 w-full" />
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            </div>
+        </div>
+    )
+  }
 
   if (!event) {
     return <div>Event not found</div>;
@@ -32,14 +55,14 @@ export default function UserEventDetailsPage() {
         <h1 className="text-3xl font-bold font-headline">{event.title}</h1>
         <p className="text-muted-foreground max-w-2xl">{event.description}</p>
         <p className="text-sm mt-2 text-accent-foreground">
-          Submissions close on: <span className="font-semibold">{deadline}</span>
+          Submissions close on: <span className="font-semibold">{event.deadline.toDate().toLocaleDateString()}</span>
         </p>
       </div>
 
       <div className="space-y-4">
         <h2 className="text-2xl font-semibold font-headline">Recording Segments</h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {event.segments.map((segment) => {
+          {event.segments?.map((segment) => {
             const isSubmitted = submittedSegmentIds.includes(segment.id);
             return (
               <Card key={segment.id} className={isSubmitted ? "bg-secondary" : ""}>

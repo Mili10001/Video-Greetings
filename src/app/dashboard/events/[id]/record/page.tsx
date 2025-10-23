@@ -2,20 +2,24 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { mockEvents } from "@/lib/data"
+import { Event } from "@/lib/data"
 import { ArrowLeft, Upload, Video } from "lucide-react"
 import Link from "next/link"
 import React, { useEffect, useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useParams, useSearchParams } from "next/navigation";
+import { useDoc } from "@/firebase"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export default function RecordPage() {
   const params = useParams();
   const searchParams = useSearchParams();
-  const event = mockEvents.find(e => e.id === params.id)
+  const eventId = params.id as string;
   const segmentId = searchParams.get('segment');
-  const segment = event?.segments.find(s => s.id === segmentId)
+
+  const { data: event, loading: eventLoading } = useDoc<Event>('events', eventId);
+  const segment = event?.segments?.find(s => s.id === segmentId)
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState(true);
@@ -54,6 +58,38 @@ export default function RecordPage() {
 
     getCameraPermission();
   }, [toast]);
+
+  if (eventLoading) {
+    return (
+        <div className="max-w-4xl mx-auto space-y-8">
+            <Skeleton className="h-6 w-32" />
+            <div className="text-center">
+                <Skeleton className="h-10 w-3/4 mx-auto" />
+                <Skeleton className="h-6 w-1/2 mx-auto mt-2" />
+            </div>
+            <div className="grid md:grid-cols-2 gap-8 items-start">
+                <Card>
+                    <CardHeader><Skeleton className="h-8 w-40" /></CardHeader>
+                    <CardContent className="space-y-4">
+                        <Skeleton className="h-6 w-full" />
+                        <Skeleton className="h-5 w-3/4" />
+                        <Skeleton className="h-5 w-full" />
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader><Skeleton className="h-8 w-32" /></CardHeader>
+                    <CardContent className="space-y-4">
+                        <Skeleton className="w-full aspect-video rounded-lg" />
+                        <div className="flex gap-2">
+                           <Skeleton className="h-10 w-full" />
+                           <Skeleton className="h-10 w-full" />
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    )
+  }
 
   if (!event || !segment) {
     return <div>Segment not found</div>
