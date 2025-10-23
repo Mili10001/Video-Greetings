@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
 import { Video, Users, Wind, Heart } from 'lucide-react';
 
@@ -39,7 +38,6 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
       <main className="flex-grow">
         <section className="relative w-full py-20 md:py-32 lg:py-40 bg-card">
           <div className="container mx-auto px-4 md:px-6 grid md:grid-cols-2 gap-8 items-center">
