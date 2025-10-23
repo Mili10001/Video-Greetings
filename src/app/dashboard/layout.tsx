@@ -1,6 +1,5 @@
 import { Header } from "@/components/shared/Header";
 import { Footer } from "@/components/shared/Footer";
-import { ClientOnly } from "@/components/shared/ClientOnly";
 
 export default function DashboardLayout({
   children,
@@ -9,7 +8,6 @@ export default function DashboardLayout({
 }) {
   return (
     <div className="flex flex-col min-h-screen">
-      <ClientOnly>
         <Header />
         <main className="flex-1 bg-secondary/50">
           <div className="container py-8 md:py-12">
@@ -17,7 +15,6 @@ export default function DashboardLayout({
           </div>
         </main>
         <Footer />
-      </ClientOnly>
     </div>
   );
 }
