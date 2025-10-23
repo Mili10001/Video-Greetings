@@ -18,7 +18,7 @@ export function Header({ isAdmin = false }: { isAdmin?: boolean }) {
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
           {loading ? (
-            <Skeleton className="h-8 w-8 rounded-full" />
+            <Skeleton className="h-9 w-9 rounded-full" />
           ) : user ? (
             <UserNav isAdmin={isAdmin} />
           ) : (
