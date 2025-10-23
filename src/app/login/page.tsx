@@ -9,8 +9,25 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Dove } from "lucide-react"
 import { Logo } from "@/components/shared/Logo"
+
+const DoveIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 2.83 2.83l14.14-14.14a2 2 0 0 0-2.83-2.83z"></path>
+      <path d="M16.5 7.5c0 4.42-3.58 8-8 8"></path>
+    </svg>
+  );
 
 export default function LoginPage() {
   return (
@@ -71,7 +88,7 @@ export default function LoginPage() {
         </div>
       </div>
       <div className="hidden bg-muted lg:flex items-center justify-center flex-col text-center p-10 bg-card">
-        <Dove className="h-32 w-32 text-primary/50" />
+        <DoveIcon className="h-32 w-32 text-primary/50" />
         <h2 className="mt-6 text-4xl font-headline font-bold text-primary">A Message of Faith and Community</h2>
         <p className="mt-4 text-lg text-muted-foreground max-w-md">
             "Let us not give up meeting together, as some are in the habit of doing, but let us encourage one another—and all the more as you see the Day approaching."
