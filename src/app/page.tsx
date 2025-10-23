@@ -8,6 +8,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Footer } from "@/components/shared/Footer";
 import { Video, Users, Wind, Heart } from 'lucide-react';
 import { Header } from "@/components/shared/Header";
+import { ClientOnly } from "@/components/shared/ClientOnly";
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero');
@@ -41,7 +42,9 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <Header />
+      <ClientOnly>
+        <Header />
+      </ClientOnly>
       <main className="flex-grow">
         <section className="relative w-full py-20 md:py-32 lg:py-40 bg-card">
           <div className="container mx-auto px-4 md:px-6 grid md:grid-cols-2 gap-8 items-center">
