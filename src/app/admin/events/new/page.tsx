@@ -14,10 +14,10 @@ import { format } from "date-fns"
 import React from "react"
 import Link from "next/link"
 import { useFirestore } from "@/firebase"
-import { addDoc, collection, Timestamp } from "firebase/firestore"
+import { addDoc, collection, Timestamp, doc, writeBatch } from "firebase/firestore"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
-import { EventSegment } from "@/lib/data"
+import type { EventSegment } from "@/lib/data"
 import { generateVideoSegments } from "@/ai/flows/suggested-video-segments"
 
 export default function NewEventPage() {
@@ -93,17 +93,27 @@ export default function NewEventPage() {
     }
     setLoading(true);
     try {
-        const finalSegments = segments.map((s, index) => ({
-            id: `seg-${index + 1}`,
-            ...s
-        }))
-        await addDoc(collection(firestore, "events"), {
+        // Create the main event document first
+        const eventDocRef = await addDoc(collection(firestore, "events"), {
             title,
             description,
             deadline: Timestamp.fromDate(date),
             status: 'open',
-            segments: finalSegments,
         });
+        
+        // Then, create a batch write to add all segments to the subcollection
+        const batch = writeBatch(firestore);
+        segments.forEach(segmentData => {
+            const segmentRef = doc(collection(firestore, `events/${eventDocRef.id}/segments`));
+            batch.set(segmentRef, {
+                title: segmentData.title,
+                guideText: segmentData.guideText,
+                duration: segmentData.duration,
+            });
+        });
+
+        await batch.commit();
+
         toast({
             title: "Event Created!",
             description: "Your new event has been created successfully.",
@@ -116,6 +126,7 @@ export default function NewEventPage() {
             title: "Error",
             description: "There was a problem creating your event.",
         });
+    } finally {
         setLoading(false);
     }
   }
@@ -221,5 +232,3 @@ export default function NewEventPage() {
     </div>
   )
 }
-
-    

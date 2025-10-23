@@ -2,17 +2,18 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Event } from "@/lib/data";
+import type { Event, EventSegment } from "@/lib/data";
 import { Clock, Video, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useDoc, useUser } from "@/firebase";
+import { useCollection, useDoc, useUser } from "@/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function UserEventDetailsPage() {
   const params = useParams();
   const eventId = params.id as string;
   const { data: event, loading: eventLoading } = useDoc<Event>('events', eventId);
+  const { data: segments, loading: segmentsLoading } = useCollection<EventSegment>(`events/${eventId}/segments`);
   const { user, loading: userLoading } = useUser();
 
   // In a real app, you would check which segments the user has already submitted.
@@ -20,7 +21,7 @@ export default function UserEventDetailsPage() {
   // For this example, we'll mock it.
   const submittedSegmentIds = ['seg-1'];
 
-  if (eventLoading || userLoading) {
+  if (eventLoading || userLoading || segmentsLoading) {
     return (
         <div className="space-y-8">
             <div>
@@ -62,7 +63,7 @@ export default function UserEventDetailsPage() {
       <div className="space-y-4">
         <h2 className="text-2xl font-semibold font-headline">Recording Segments</h2>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {event.segments?.map((segment) => {
+          {segments?.map((segment) => {
             const isSubmitted = submittedSegmentIds.includes(segment.id);
             return (
               <Card key={segment.id} className={isSubmitted ? "bg-secondary" : ""}>

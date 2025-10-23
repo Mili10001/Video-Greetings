@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Event } from "@/lib/data"
+import type { Event, EventSegment } from "@/lib/data"
 import { ArrowLeft, Upload, Video } from "lucide-react"
 import Link from "next/link"
 import React, { useEffect, useRef, useState } from "react";
@@ -11,19 +11,40 @@ import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useParams, useSearchParams } from "next/navigation";
 import { useDoc } from "@/firebase"
 import { Skeleton } from "@/components/ui/skeleton"
+import { getDoc, doc } from "firebase/firestore";
+import { useFirestore } from "@/firebase"
 
 export default function RecordPage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const eventId = params.id as string;
   const segmentId = searchParams.get('segment');
+  const firestore = useFirestore();
 
   const { data: event, loading: eventLoading } = useDoc<Event>('events', eventId);
-  const segment = event?.segments?.find(s => s.id === segmentId)
+  const [segment, setSegment] = useState<EventSegment | null>(null);
+  const [segmentLoading, setSegmentLoading] = useState(true);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState(true);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (eventId && segmentId) {
+      const getSegment = async () => {
+        setSegmentLoading(true);
+        const segmentRef = doc(firestore, `events/${eventId}/segments/${segmentId}`);
+        const segmentDoc = await getDoc(segmentRef);
+        if (segmentDoc.exists()) {
+          setSegment({ id: segmentDoc.id, ...segmentDoc.data() } as EventSegment);
+        } else {
+          setSegment(null);
+        }
+        setSegmentLoading(false);
+      }
+      getSegment();
+    }
+  }, [firestore, eventId, segmentId]);
 
   useEffect(() => {
     const getCameraPermission = async () => {
@@ -59,7 +80,7 @@ export default function RecordPage() {
     getCameraPermission();
   }, [toast]);
 
-  if (eventLoading) {
+  if (eventLoading || segmentLoading) {
     return (
         <div className="max-w-4xl mx-auto space-y-8">
             <Skeleton className="h-6 w-32" />
@@ -111,7 +132,7 @@ export default function RecordPage() {
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline">Recording Guide</CardTitle>
-            </CardHeader>
+            </Header>
             <CardContent className="space-y-4">
                 <p className="text-lg font-semibold text-primary">"{segment.guideText}"</p>
                 <p className="text-sm text-muted-foreground">
@@ -127,7 +148,7 @@ export default function RecordPage() {
             <CardHeader>
                 <CardTitle className="font-headline">Your Video</CardTitle>
                 <CardDescription>Record directly or upload a pre-recorded clip.</CardDescription>
-            </CardHeader>
+            </Header>
             <CardContent className="space-y-4">
                  <div className="aspect-video bg-muted rounded-lg flex items-center justify-center">
                     <video ref={videoRef} className="w-full aspect-video rounded-md" autoPlay muted playsInline />

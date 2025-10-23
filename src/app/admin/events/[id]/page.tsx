@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Event, VideoSubmission, UserProfile, EventSegment } from "@/lib/data";
+import type { Event, VideoSubmission, UserProfile, EventSegment } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { Check, ThumbsDown, ThumbsUp, Youtube, AlertTriangle, MoreHorizontal, PlayCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -31,6 +31,7 @@ export default function EventDetailsPage() {
   const params = useParams();
   const eventId = params.id as string;
   const { data: event, loading: eventLoading } = useDoc<Event>('events', eventId);
+  const { data: segments, loading: segmentsLoading } = useCollection<EventSegment>(`events/${eventId}/segments`);
   const { data: submissions, loading: submissionsLoading } = useCollection<VideoSubmission>(`events/${eventId}/submissions`);
 
   const [enrichedSubmissions, setEnrichedSubmissions] = useState<EnrichedSubmission[]>([]);
@@ -38,12 +39,11 @@ export default function EventDetailsPage() {
   const firestore = getFirestore();
 
   useEffect(() => {
-    if (!submissionsLoading && submissions.length > 0) {
+    if (!submissionsLoading && !segmentsLoading && submissions.length > 0) {
       const enrich = async () => {
         setEnriching(true);
         const enriched = await Promise.all(submissions.map(async (sub) => {
           let user: UserProfile | undefined = undefined;
-          let segment: EventSegment | undefined = undefined;
           
           if (sub.userId) {
             const userDoc = await getDoc(doc(firestore, 'users', sub.userId));
@@ -52,9 +52,7 @@ export default function EventDetailsPage() {
             }
           }
 
-          if (sub.segmentId && event?.segments) {
-             segment = event.segments.find(s => s.id === sub.segmentId);
-          }
+          const segment = segments.find(s => s.id === sub.segmentId);
 
           return { ...sub, user, segment };
         }));
@@ -65,7 +63,7 @@ export default function EventDetailsPage() {
     } else if (!submissionsLoading) {
       setEnriching(false);
     }
-  }, [submissions, submissionsLoading, event, firestore]);
+  }, [submissions, segments, submissionsLoading, segmentsLoading, firestore]);
 
   const getStatusVariant = (status: VideoSubmission['status']) => {
     switch (status) {
@@ -77,7 +75,7 @@ export default function EventDetailsPage() {
     }
   };
 
-  const loading = eventLoading || submissionsLoading || enriching;
+  const loading = eventLoading || submissionsLoading || enriching || segmentsLoading;
 
   if (eventLoading) {
     return (

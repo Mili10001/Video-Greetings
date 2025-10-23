@@ -9,15 +9,8 @@ export type VideoSubmission = {
   status: 'approved' | 'rejected' | 'pending' | 'flagged';
   submittedAt: Timestamp;
   // Enriched data, not in Firestore doc
-  user?: {
-    id: string;
-    name: string;
-    avatarUrl: string;
-  };
-  segment?: {
-    id: string;
-    title: string;
-  };
+  user?: UserProfile;
+  segment?: EventSegment;
 };
 
 export type EventSegment = {
@@ -33,8 +26,7 @@ export type Event = {
   description: string;
   deadline: Timestamp;
   status: 'open' | 'closed' | 'composing' | 'published';
-  segments: EventSegment[];
-  submissions?: VideoSubmission[]; // This is likely a subcollection, so it might not be here.
+  // segments are now a subcollection and not stored on the event
   youtubeUrl?: string;
 };
 
