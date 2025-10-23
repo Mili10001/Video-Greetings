@@ -95,7 +95,7 @@ export default function EventDetailsPage() {
                             {sub.status}
                         </Badge>
                       </TableCell>
-                      <TableCell>{submittedAtDates[sub.id] || '...'}</TableCell>
+                      <TableCell>{submittedAtDates[sub.id]}</TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

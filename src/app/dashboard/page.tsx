@@ -17,7 +17,7 @@ export default function UserDashboardPage() {
     userEvents.forEach(event => {
       deadlines[event.id] = {
         local: new Date(event.deadline).toLocaleDateString(),
-        relative: formatDistanceToNow(event.deadline, { addSuffix: true })
+        relative: formatDistanceToNow(new Date(event.deadline), { addSuffix: true })
       };
     });
     setEventDeadlines(deadlines);
