@@ -1,6 +1,4 @@
-"use client"
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   SidebarProvider,
   Sidebar,
@@ -16,16 +14,12 @@ import {
 import { Logo } from "@/components/shared/Logo";
 import { UserNav } from "@/components/shared/UserNav";
 import { LayoutDashboard, Clapperboard, Users, Home, LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const pathname = usePathname();
-  const isActive = (path: string) => pathname === path;
-
   const navItems = [
     { href: "/admin", label: "Dashboard", icon: <LayoutDashboard /> },
     { href: "/admin/events", label: "Events", icon: <Clapperboard /> },
@@ -44,7 +38,7 @@ export default function AdminLayout({
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <Link href={item.href}>
-                    <SidebarMenuButton isActive={isActive(item.href)} tooltip={{children: item.label}}>
+                    <SidebarMenuButton tooltip={{children: item.label}}>
                       {item.icon}
                       <span>{item.label}</span>
                     </SidebarMenuButton>

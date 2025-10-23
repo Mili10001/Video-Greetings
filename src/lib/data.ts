@@ -37,4 +37,5 @@ export type UserProfile = {
   avatarUrl: string;
   joinedAt: Timestamp;
   videoCount?: number; // Not in Firestore doc
+  isAdmin?: boolean;
 };
