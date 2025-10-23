@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Card,
   CardContent,
@@ -8,6 +10,7 @@ import { mockEvents, mockUsers } from "@/lib/data";
 import { Users, Clapperboard, Video, CheckCircle } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export default function AdminDashboardPage() {
   const totalUsers = mockUsers.length;
@@ -23,6 +26,16 @@ export default function AdminDashboardPage() {
   ];
 
   const recentEvents = mockEvents.slice(0, 3);
+  const [recentEventDeadlines, setRecentEventDeadlines] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const deadlines: Record<string, string> = {};
+    recentEvents.forEach(event => {
+      deadlines[event.id] = new Date(event.deadline).toLocaleDateString();
+    });
+    setRecentEventDeadlines(deadlines);
+  }, [recentEvents]);
+
 
   return (
     <div className="space-y-8">
@@ -55,7 +68,7 @@ export default function AdminDashboardPage() {
               <div key={event.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-secondary">
                 <div>
                   <p className="font-semibold">{event.title}</p>
-                  <p className="text-sm text-muted-foreground">Deadline: {event.deadline.toLocaleDateString()}</p>
+                  <p className="text-sm text-muted-foreground">Deadline: {recentEventDeadlines[event.id]}</p>
                 </div>
                 <Button asChild variant="outline" size="sm">
                   <Link href={`/admin/events/${event.id}`}>Manage</Link>
