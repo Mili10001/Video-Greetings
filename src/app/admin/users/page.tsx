@@ -23,7 +23,7 @@ export default function AdminUsersPage() {
   useEffect(() => {
     const dates: {[key: string]: string} = {};
     mockUsers.forEach(user => {
-      dates[user.id] = user.joinedAt.toLocaleDateString();
+      dates[user.id] = new Date(user.joinedAt).toLocaleDateString();
     });
     setJoinedAtDates(dates);
   }, []);
