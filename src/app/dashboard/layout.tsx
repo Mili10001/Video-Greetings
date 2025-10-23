@@ -11,13 +11,11 @@ export default function DashboardLayout({
     <div className="flex flex-col min-h-screen">
       <ClientOnly>
         <Header />
-      </ClientOnly>
-      <main className="flex-1 bg-secondary/50">
-        <div className="container py-8 md:py-12">
-            {children}
-        </div>
-      </main>
-      <ClientOnly>
+        <main className="flex-1 bg-secondary/50">
+          <div className="container py-8 md:py-12">
+              {children}
+          </div>
+        </main>
         <Footer />
       </ClientOnly>
     </div>
