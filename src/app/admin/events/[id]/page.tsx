@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Event, VideoSubmission } from "@/lib/data";
+import { Event, VideoSubmission, UserProfile, EventSegment } from "@/lib/data";
 import { Badge } from "@/components/ui/badge";
 import { Check, ThumbsDown, ThumbsUp, Youtube, AlertTriangle, MoreHorizontal, PlayCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -19,12 +19,53 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useParams } from "next/navigation";
 import { useCollection, useDoc } from "@/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect, useState } from "react";
+import { doc, getDoc, getFirestore } from "firebase/firestore";
+
+type EnrichedSubmission = VideoSubmission & {
+  user?: UserProfile;
+  segment?: EventSegment;
+};
 
 export default function EventDetailsPage() {
   const params = useParams();
   const eventId = params.id as string;
   const { data: event, loading: eventLoading } = useDoc<Event>('events', eventId);
   const { data: submissions, loading: submissionsLoading } = useCollection<VideoSubmission>(`events/${eventId}/submissions`);
+
+  const [enrichedSubmissions, setEnrichedSubmissions] = useState<EnrichedSubmission[]>([]);
+  const [enriching, setEnriching] = useState(true);
+  const firestore = getFirestore();
+
+  useEffect(() => {
+    if (!submissionsLoading && submissions.length > 0) {
+      const enrich = async () => {
+        setEnriching(true);
+        const enriched = await Promise.all(submissions.map(async (sub) => {
+          let user: UserProfile | undefined = undefined;
+          let segment: EventSegment | undefined = undefined;
+          
+          if (sub.userId) {
+            const userDoc = await getDoc(doc(firestore, 'users', sub.userId));
+            if (userDoc.exists()) {
+              user = { id: userDoc.id, ...userDoc.data() } as UserProfile;
+            }
+          }
+
+          if (sub.segmentId && event?.segments) {
+             segment = event.segments.find(s => s.id === sub.segmentId);
+          }
+
+          return { ...sub, user, segment };
+        }));
+        setEnrichedSubmissions(enriched);
+        setEnriching(false);
+      }
+      enrich();
+    } else if (!submissionsLoading) {
+      setEnriching(false);
+    }
+  }, [submissions, submissionsLoading, event, firestore]);
 
   const getStatusVariant = (status: VideoSubmission['status']) => {
     switch (status) {
@@ -35,6 +76,8 @@ export default function EventDetailsPage() {
       default: return 'default';
     }
   };
+
+  const loading = eventLoading || submissionsLoading || enriching;
 
   if (eventLoading) {
     return (
@@ -86,7 +129,7 @@ export default function EventDetailsPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {submissionsLoading ? (
+                  {loading ? (
                      Array.from({ length: 3 }).map((_, i) => (
                         <TableRow key={i}>
                           <TableCell><div className="flex items-center gap-2"><Skeleton className="h-10 w-10 rounded-full" /><Skeleton className="h-5 w-24" /></div></TableCell>
@@ -97,16 +140,16 @@ export default function EventDetailsPage() {
                         </TableRow>
                       ))
                   ) : (
-                    submissions.map((sub) => (
+                    enrichedSubmissions.map((sub) => (
                         <TableRow key={sub.id}>
                         <TableCell className="flex items-center gap-2">
                             <Avatar>
-                            <AvatarImage src={sub.user.avatarUrl} />
-                            <AvatarFallback>{sub.user.name.charAt(0)}</AvatarFallback>
+                            <AvatarImage src={sub.user?.avatarUrl} />
+                            <AvatarFallback>{sub.user?.name?.charAt(0) ?? 'U'}</AvatarFallback>
                             </Avatar>
-                            {sub.user.name}
+                            {sub.user?.name ?? 'Unknown User'}
                         </TableCell>
-                        <TableCell>{sub.segment.title}</TableCell>
+                        <TableCell>{sub.segment?.title ?? 'Unknown Segment'}</TableCell>
                         <TableCell>
                             <Badge variant={getStatusVariant(sub.status)} className="capitalize">
                                 {sub.status === 'flagged' && <AlertTriangle className="mr-1 h-3 w-3" />}

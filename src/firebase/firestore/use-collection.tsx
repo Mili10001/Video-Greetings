@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { onSnapshot, collection, query, where, Query, DocumentData } from 'firebase/firestore';
+import { onSnapshot, collection, query, where, Query, DocumentData, collectionGroup } from 'firebase/firestore';
 import { useFirestore } from '../provider';
 
 interface UseCollectionOptions {
@@ -10,7 +10,7 @@ interface UseCollectionOptions {
     value?: any;
 }
 
-export function useCollection<T>(collectionName: string, options?: UseCollectionOptions) {
+export function useCollection<T>(path: string, options?: UseCollectionOptions) {
     const firestore = useFirestore();
     const [data, setData] = useState<T[]>([]);
     const [loading, setLoading] = useState(true);
@@ -18,12 +18,18 @@ export function useCollection<T>(collectionName: string, options?: UseCollection
 
     useEffect(() => {
         let q: Query<DocumentData>;
-        const collectionRef = collection(firestore, collectionName);
+        
+        const isCollectionGroup = path.includes('/+/');
+        const collectionName = isCollectionGroup ? path.split('/+/')[1] : path;
+        
+        const ref = isCollectionGroup 
+            ? collectionGroup(firestore, collectionName) 
+            : collection(firestore, path);
 
         if (options && options.field && options.value) {
-            q = query(collectionRef, where(options.field, options.operator, options.value));
+            q = query(ref, where(options.field, options.operator, options.value));
         } else {
-            q = query(collectionRef);
+            q = query(ref);
         }
 
         const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -40,7 +46,7 @@ export function useCollection<T>(collectionName: string, options?: UseCollection
         });
 
         return () => unsubscribe();
-    }, [firestore, collectionName, options?.field, options?.operator, options?.value]);
+    }, [firestore, path, options?.field, options?.operator, options?.value]);
 
     return { data, loading, error };
 }

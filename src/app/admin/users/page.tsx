@@ -12,14 +12,30 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { UserProfile } from "@/lib/data";
+import { UserProfile, VideoSubmission } from "@/lib/data";
 import { MoreHorizontal } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useCollection } from "@/firebase";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useMemo } from "react";
 
 export default function AdminUsersPage() {
-    const { data: users, loading } = useCollection<UserProfile>('users');
+    const { data: users, loading: usersLoading } = useCollection<UserProfile>('users');
+    const { data: submissions, loading: submissionsLoading } = useCollection<VideoSubmission>('events/+/submissions');
+
+    const loading = usersLoading || submissionsLoading;
+
+    const enrichedUsers = useMemo(() => {
+        if (loading) return [];
+        return users.map(user => {
+            const userSubmissions = submissions.filter(s => s.userId === user.id);
+            return {
+                ...user,
+                videoCount: userSubmissions.length
+            };
+        });
+    }, [users, submissions, loading]);
+
 
   return (
     <div className="space-y-8">
@@ -57,7 +73,7 @@ export default function AdminUsersPage() {
                     </TableRow>
                 ))
               ) : (
-                users.map((user) => (
+                enrichedUsers.map((user) => (
                     <TableRow key={user.id}>
                     <TableCell className="flex items-center gap-2">
                         <Avatar>
