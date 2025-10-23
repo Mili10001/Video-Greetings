@@ -17,7 +17,9 @@ export default function DashboardLayout({
             {children}
         </div>
       </main>
-      <Footer />
+      <ClientOnly>
+        <Footer />
+      </ClientOnly>
     </div>
   );
 }

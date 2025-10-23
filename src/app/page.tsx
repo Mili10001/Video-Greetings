@@ -116,7 +116,9 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <Footer />
+      <ClientOnly>
+        <Footer />
+      </ClientOnly>
     </div>
   );
 }
