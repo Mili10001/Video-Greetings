@@ -25,13 +25,13 @@ export default function EventDetailsPage() {
   const [submittedAtDates, setSubmittedAtDates] = useState<{[key: string]: string}>({});
 
   useEffect(() => {
-    const newDates: {[key: string]: string} = {};
     if (event) {
-      event.submissions.forEach(sub => {
-        newDates[sub.id] = new Date(sub.submittedAt).toLocaleDateString();
-      });
+        const newDates: {[key: string]: string} = {};
+        event.submissions.forEach(sub => {
+            newDates[sub.id] = new Date(sub.submittedAt).toLocaleDateString();
+        });
+        setSubmittedAtDates(newDates);
     }
-    setSubmittedAtDates(newDates);
   }, [event]);
 
   if (!event) {
@@ -95,7 +95,7 @@ export default function EventDetailsPage() {
                             {sub.status}
                         </Badge>
                       </TableCell>
-                      <TableCell>{submittedAtDates[sub.id]}</TableCell>
+                      <TableCell>{submittedAtDates[sub.id] || '...'}</TableCell>
                       <TableCell className="text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
