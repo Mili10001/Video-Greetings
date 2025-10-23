@@ -10,14 +10,17 @@ import { useEffect, useState } from "react";
 
 export default function UserDashboardPage() {
   const userEvents = mockEvents.slice(0, 2); // Mock: user is part of first two events
-  const [deadlineText, setDeadlineText] = useState<{[key: string]: string}>({});
+  const [eventDeadlines, setEventDeadlines] = useState<{[key: string]: {local: string, relative: string}}>({});
 
   useEffect(() => {
-    const deadlines: {[key: string]: string} = {};
+    const deadlines: {[key: string]: {local: string, relative: string}} = {};
     userEvents.forEach(event => {
-      deadlines[event.id] = formatDistanceToNow(event.deadline, { addSuffix: true });
+      deadlines[event.id] = {
+        local: new Date(event.deadline).toLocaleDateString(),
+        relative: formatDistanceToNow(event.deadline, { addSuffix: true })
+      };
     });
-    setDeadlineText(deadlines);
+    setEventDeadlines(deadlines);
   }, [userEvents]);
 
 
@@ -36,9 +39,11 @@ export default function UserDashboardPage() {
               <CardDescription>{event.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow">
-              <p className="text-sm text-muted-foreground">
-                Deadline: <span className="font-medium text-foreground">{new Date(event.deadline).toLocaleDateString()}</span> ({deadlineText[event.id]})
-              </p>
+               {eventDeadlines[event.id] && (
+                <p className="text-sm text-muted-foreground">
+                    Deadline: <span className="font-medium text-foreground">{eventDeadlines[event.id].local}</span> ({eventDeadlines[event.id].relative})
+                </p>
+              )}
             </CardContent>
             <CardFooter>
               <Button asChild className="w-full">

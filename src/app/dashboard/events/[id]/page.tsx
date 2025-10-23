@@ -63,4 +63,10 @@ export default function UserEventDetailsPage() {
                   </Button>
                 </CardContent>
               </Card>
-            
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
