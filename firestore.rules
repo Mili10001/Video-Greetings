@@ -1,0 +1,111 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Controls access to user profile documents.
+     * @path /users/{userId}
+     * @allow (create) - User can create their own profile if the userId matches their auth.uid.
+     * @allow (get, update, delete) - User can only access their own profile.
+     * @deny (create) - User cannot create a profile with a userId that doesn't match their auth.uid.
+     * @deny (get, update, delete) - User cannot access other user's profiles.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId} {
+      // Function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Function to check if the requesting user is the owner of the document.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Function to check if the requesting user is the owner of the document and if the resource exists.
+      function isExistingOwner(userId) {
+        return isOwner(userId) && exists(resource);
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false; // User listing is disabled for privacy.
+      allow create: if isOwner(userId) && isSignedIn();
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Controls access to event documents.
+     * @path /events/{eventId}
+     * @allow (get, list) - Anyone can view events.
+     * @allow (create) - Only authenticated users can create events.  The implementation does not validate data structure.
+     * @allow (update, delete) - Only authenticated users can update or delete events.
+     * @deny (create) - An unauthenticated user cannot create an event.
+     * @deny (update, delete) - An unauthenticated user cannot update or delete an event.
+     * @principle Allows public read access, but restricts writes to authenticated users.
+     */
+    match /events/{eventId} {
+      // Function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Controls access to event segment documents.
+     * @path /events/{eventId}/segments/{segmentId}
+     * @allow (get, list) - Anyone can view event segments.
+     * @allow (create) - Only authenticated users can create event segments.  The implementation does not validate data structure.
+     * @allow (update, delete) - Only authenticated users can update or delete event segments.
+     * @deny (create) - An unauthenticated user cannot create an event segment.
+     * @deny (update, delete) - An unauthenticated user cannot update or delete an event segment.
+     * @principle Allows public read access, but restricts writes to authenticated users.
+     */
+    match /events/{eventId}/segments/{segmentId} {
+      // Function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+
+    /**
+     * @description Controls access to video submission documents.
+     * @path /events/{eventId}/submissions/{submissionId}
+     * @allow (create) - Only authenticated users can create video submissions for a specific event.
+     * @allow (get, list) - Anyone can read video submissions associated with a specific event.
+     * @allow (update, delete) - Only authenticated users can update or delete video submissions for a specific event.
+     * @deny (create) - An unauthenticated user cannot create a video submission.
+     * @deny (update, delete) - An unauthenticated user cannot update or delete a video submission.
+     * @principle Restricts writes to authenticated users and ties video submissions to events.
+     */
+    match /events/{eventId}/submissions/{submissionId} {
+      // Function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Function to check if the requesting user is the owner of the document.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
+    }
+  }
+}
