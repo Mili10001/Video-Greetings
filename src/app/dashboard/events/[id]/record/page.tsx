@@ -8,10 +8,14 @@ import Link from "next/link"
 import React, { useEffect, useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { useParams, useSearchParams } from "next/navigation";
 
-export default function RecordPage({ params, searchParams }: { params: { id: string }, searchParams: { segment: string } }) {
+export default function RecordPage() {
+  const params = useParams();
+  const searchParams = useSearchParams();
   const event = mockEvents.find(e => e.id === params.id)
-  const segment = event?.segments.find(s => s.id === searchParams.segment)
+  const segmentId = searchParams.get('segment');
+  const segment = event?.segments.find(s => s.id === segmentId)
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState(true);
@@ -97,16 +101,4 @@ export default function RecordPage({ params, searchParams }: { params: { id: str
                       <AlertTitle>Camera Access Required</AlertTitle>
                       <AlertDescription>
                         Please allow camera access to use this feature. If you have denied permission, you may need to change it in your browser settings.
-                      </AlertDescription>
-                    </Alert>
-                  )}
-                 <div className="grid grid-cols-2 gap-4">
-                    <Button disabled={!hasCameraPermission}><Video className="mr-2 h-4 w-4" /> Start Recording</Button>
-                    <Button variant="outline"><Upload className="mr-2 h-4 w-4" /> Upload File</Button>
-                 </div>
-            </CardContent>
-        </Card>
-      </div>
-    </div>
-  )
-}
+                      </Aler

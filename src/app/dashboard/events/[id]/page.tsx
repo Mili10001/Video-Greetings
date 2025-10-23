@@ -6,14 +6,16 @@ import { mockEvents } from "@/lib/data";
 import { Clock, Video, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 
-export default function UserEventDetailsPage({ params }: { params: { id: string } }) {
+export default function UserEventDetailsPage() {
+  const params = useParams();
   const event = mockEvents.find((e) => e.id === params.id);
   const [deadline, setDeadline] = useState("");
 
   useEffect(() => {
     if (event) {
-      setDeadline(event.deadline.toLocaleDateString());
+      setDeadline(new Date(event.deadline).toLocaleDateString());
     }
   }, [event]);
   
@@ -61,10 +63,4 @@ export default function UserEventDetailsPage({ params }: { params: { id: string 
                   </Button>
                 </CardContent>
               </Card>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
+            

@@ -17,19 +17,21 @@ import { Check, ThumbsDown, ThumbsUp, Youtube, AlertTriangle, MoreHorizontal, Pl
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 
-export default function EventDetailsPage({ params }: { params: { id: string } }) {
+export default function EventDetailsPage() {
+  const params = useParams();
   const event = mockEvents.find((e) => e.id === params.id);
   const [submittedAtDates, setSubmittedAtDates] = useState<{[key: string]: string}>({});
 
   useEffect(() => {
+    const newDates: {[key: string]: string} = {};
     if (event) {
-      const dates: {[key: string]: string} = {};
       event.submissions.forEach(sub => {
-        dates[sub.id] = sub.submittedAt.toLocaleDateString();
+        newDates[sub.id] = new Date(sub.submittedAt).toLocaleDateString();
       });
-      setSubmittedAtDates(dates);
     }
+    setSubmittedAtDates(newDates);
   }, [event]);
 
   if (!event) {
