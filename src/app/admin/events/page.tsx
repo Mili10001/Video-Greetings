@@ -23,7 +23,7 @@ export default function AdminEventsPage() {
   useEffect(() => {
     const deadlines: {[key: string]: string} = {};
     mockEvents.forEach(event => {
-      deadlines[event.id] = event.deadline.toLocaleDateString();
+      deadlines[event.id] = new Date(event.deadline).toLocaleDateString();
     });
     setDeadlineDates(deadlines);
   }, []);
