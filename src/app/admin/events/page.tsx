@@ -1,0 +1,89 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { mockEvents } from "@/lib/data";
+import Link from "next/link";
+import { PlusCircle, MoreHorizontal } from 'lucide-react';
+import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+
+export default function AdminEventsPage() {
+  const getStatusVariant = (status: string) => {
+    switch (status) {
+      case 'open': return 'default';
+      case 'closed': return 'secondary';
+      case 'composing': return 'outline';
+      case 'published': return 'destructive'; // Using destructive for visibility, can be changed
+      default: return 'default';
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold font-headline">Events</h1>
+          <p className="text-muted-foreground">Manage all video greeting events.</p>
+        </div>
+        <Button asChild>
+          <Link href="/admin/events/new">
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Create Event
+          </Link>
+        </Button>
+      </div>
+
+      <Card>
+        <CardContent className="pt-6">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Title</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Submissions</TableHead>
+                <TableHead>Deadline</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {mockEvents.map((event) => (
+                <TableRow key={event.id}>
+                  <TableCell className="font-medium">{event.title}</TableCell>
+                  <TableCell>
+                    <Badge variant={getStatusVariant(event.status)} className="capitalize">{event.status}</Badge>
+                  </TableCell>
+                  <TableCell>{event.submissions.length}</TableCell>
+                  <TableCell>{event.deadline.toLocaleDateString()}</TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" className="h-8 w-8 p-0">
+                          <span className="sr-only">Open menu</span>
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem asChild>
+                           <Link href={`/admin/events/${event.id}`}>View Details</Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem>Edit Event</DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive">Delete Event</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

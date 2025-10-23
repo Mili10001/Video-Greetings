@@ -1,0 +1,70 @@
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { mockEvents, mockUsers } from "@/lib/data";
+import { Users, Clapperboard, Video, CheckCircle } from 'lucide-react';
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
+export default function AdminDashboardPage() {
+  const totalUsers = mockUsers.length;
+  const totalEvents = mockEvents.length;
+  const pendingSubmissions = mockEvents.flatMap(e => e.submissions).filter(s => s.status === 'pending').length;
+  const publishedEvents = mockEvents.filter(e => e.status === 'published').length;
+
+  const stats = [
+    { title: "Total Users", value: totalUsers, icon: <Users className="h-6 w-6 text-muted-foreground" /> },
+    { title: "Total Events", value: totalEvents, icon: <Clapperboard className="h-6 w-6 text-muted-foreground" /> },
+    { title: "Pending Submissions", value: pendingSubmissions, icon: <Video className="h-6 w-6 text-muted-foreground" /> },
+    { title: "Published Videos", value: publishedEvents, icon: <CheckCircle className="h-6 w-6 text-muted-foreground" /> },
+  ];
+
+  const recentEvents = mockEvents.slice(0, 3);
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-bold font-headline">Welcome, Admin!</h1>
+        <p className="text-muted-foreground">Here's a summary of your platform's activity.</p>
+      </div>
+      
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <Card key={stat.title}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+              {stat.icon}
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stat.value}</div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline">Recent Events</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {recentEvents.map(event => (
+              <div key={event.id} className="flex items-center justify-between p-2 rounded-lg hover:bg-secondary">
+                <div>
+                  <p className="font-semibold">{event.title}</p>
+                  <p className="text-sm text-muted-foreground">Deadline: {event.deadline.toLocaleDateString()}</p>
+                </div>
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`/admin/events/${event.id}`}>Manage</Link>
+                </Button>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

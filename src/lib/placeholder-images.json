@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A diverse group of smiling people celebrating together at an outdoor gathering.",
+      "imageUrl": "https://images.unsplash.com/photo-1758599669446-c1a07249b3a4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxncm91cCUyMGNlbGVicmF0aW9ufGVufDB8fHx8MTc2MTIxMjA3Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "group celebration"
+    },
+    {
+      "id": "record",
+      "description": "A person smiling while holding a smartphone, seemingly recording a video message.",
+      "imageUrl": "https://images.unsplash.com/photo-1581547848331-0aba76655842?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjByZWNvcmRpbmd8ZW58MHx8fHwxNzYxMjEyMDcyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person recording"
+    },
+    {
+      "id": "share",
+      "description": "A family gathered around a tablet, watching a video together and laughing.",
+      "imageUrl": "https://images.unsplash.com/photo-1692188071339-2825a8a997f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmYW1pbHklMjB3YXRjaGluZ3xlbnwwfHx8fDE3NjEyMTIwNzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "family watching"
+    },
+    {
+      "id": "compose",
+      "description": "Abstract image representing video timelines and editing software.",
+      "imageUrl": "https://images.unsplash.com/photo-1614963326505-843868e1d83a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx2aWRlbyUyMGVkaXRpbmd8ZW58MHx8fHwxNzYxMTE0MDI2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "video editing"
+    },
+    {
+      "id": "gift",
+      "description": "A beautifully wrapped gift box with a ribbon.",
+      "imageUrl": "https://images.unsplash.com/photo-1625552186152-668cd2f0b707?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Z2lmdCUyMGJveHxlbnwwfHx8fDE3NjEwOTU1Njl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gift box"
+    }
+  ]
 }
